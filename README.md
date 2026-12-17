@@ -8,7 +8,7 @@
 
 The stack is two services: Rocket.Chat and MongoDB.
 
-- **Upstream's own image, pinned.** Rocket.Chat runs from the official `rocketchat/rocket.chat:8.9.1` image, unmodified. MongoDB 8.0 is the version Rocket.Chat 8.9 is built and tested against.
+- **Upstream's own image, pinned.** Rocket.Chat runs from the official `rocketchat/rocket.chat:8.9.2` image, unmodified. MongoDB 8.0 is the version Rocket.Chat 8.9 is built and tested against.
 - **A replica set that sets itself up.** Rocket.Chat needs MongoDB running as a replica set for its real-time change streams. Here MongoDB initiates a single-node replica set on first boot, creates the root user, and comes back as primary after every restart and redeploy. No `rs.initiate()` by hand, no keyfile to manage.
 - **Admin ready, wizard skipped.** The first boot creates the admin account from the `ADMIN_*` variables with a generated password, and marks the setup wizard as done. Nobody else can claim the workspace.
 - **Files stored in MongoDB.** Uploads go to GridFS in the same database, so one volume holds all your data.
@@ -48,6 +48,10 @@ The stack is two services: Rocket.Chat and MongoDB.
 **Custom domain.** Add it in the Rocket.Chat service's Settings → Networking, then set `ROOT_URL` to `https://your.domain` and redeploy. Rocket.Chat uses it for links, OAuth callbacks and the mobile apps.
 
 **Upgrades.** Change the image tag on the Rocket.Chat service to a newer release; database migrations run on boot. Check Rocket.Chat's release notes for the MongoDB versions each release supports before jumping major versions.
+
+**Upgrading an older deploy to 8.9.2 (security release).** 8.9.2 fixes a critical account-takeover flaw (GHSA-275v-8m8g-q3wq), so upgrade deploys made before 2026-12-17: first add the variable `HTTP_FORWARDED_COUNT` = `2` to the Rocket.Chat service, then change its image to `rocketchat/rocket.chat:8.9.2`. Without the variable, 8.9.2 rejects web sign-ins and saved sessions behind Railway's proxy ("Rejected malformed login failure payload" in the logs, the browser hangs on the loading screen; [#44175](https://github.com/RocketChat/Rocket.Chat/issues/44175)). The value must equal the number of addresses in `X-Forwarded-For`, which on Railway is two (your visitor and Railway's edge); if you put another proxy such as Cloudflare in front, add one for it.
+
+**Known issue in 8.9.2: password reset by email.** With SMTP configured, the link in a password-reset email ends in "Invalid login attempt" and the password isn't changed ([#44243](https://github.com/RocketChat/Rocket.Chat/issues/44243), fix pending). Until a release fixes it, an admin can set a new password for the user under Administration → Users.
 
 ## Why Deploy Rocket.Chat on Railway?
 

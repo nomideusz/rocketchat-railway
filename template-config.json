@@ -11,7 +11,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "rocketchat/rocket.chat:8.9.1"
+        "image": "rocketchat/rocket.chat:8.9.2"
       },
       "networking": {
         "serviceDomains": {
@@ -57,6 +57,11 @@
         "BIND_IP": {
           "defaultValue": "::",
           "description": "Listen on IPv6 and IPv4 - Railway private networking is IPv6",
+          "isOptional": false
+        },
+        "HTTP_FORWARDED_COUNT": {
+          "defaultValue": "2",
+          "description": "Entries in X-Forwarded-For on Railway (visitor, Railway edge). Rocket.Chat 8.9.2+ rejects web sign-ins unless this matches exactly",
           "isOptional": false
         },
         "OVERWRITE_SETTING_Show_Setup_Wizard": {
